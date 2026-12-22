@@ -75,8 +75,8 @@ impl Cp1 {
     cpxmethod_rw!(control_status, ControlStatusReg);
 }
 
-cp1fn_ro!(revision_implementation, u32, 0, ImplementationRevisionReg);
-cp1fn_rw!(control_status, u32, 31, ControlStatusReg);
+cp1fn_ro!(revision_implementation, fcr, 0, ImplementationRevisionReg);
+cp1fn_rw!(control_status, fcr, 31, ControlStatusReg);
 
 bitfield! {
     #[derive(Copy, Clone, PartialEq, Eq)]
@@ -246,7 +246,7 @@ pub unsafe fn write_u64<const INDEX: u32>(value: u64) {
 pub unsafe fn write_fcr<const INDEX: u32>(value: u32) {
     asm!("
         .set noat
-        mtc1 {gpr}, ${cp_reg}
+        ctc1 {gpr}, ${cp_reg}
         nop
     ",
     gpr = in(reg) value,
