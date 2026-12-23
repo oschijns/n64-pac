@@ -41,9 +41,11 @@ impl Rsp {
     /// occur if the same registers are accessed from regular code and interrupt handlers.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4040000 as *mut RegisterBlock),
-            pc: &mut *(0xA4080000 as *mut PcRegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4040000 as *mut RegisterBlock),
+                pc: &mut *(0xA4080000 as *mut PcRegisterBlock),
+            }
         }
     }
 
@@ -103,12 +105,16 @@ pub fn pc() -> u32 {
 
 #[inline(always)]
 pub unsafe fn set_pc(data: u32) {
-    Rsp::new().set_pc(data);
+    unsafe {
+        Rsp::new().set_pc(data);
+    }
 }
 
 #[inline(always)]
 pub unsafe fn modify_pc<F: FnOnce(u32) -> u32>(func: F) {
-    Rsp::new().modify_pc(func);
+    unsafe {
+        Rsp::new().modify_pc(func);
+    }
 }
 
 #[inline(always)]
@@ -118,12 +124,16 @@ pub fn ibist() -> u32 {
 
 #[inline(always)]
 pub unsafe fn set_ibist(data: u32) {
-    Rsp::new().set_ibist(data);
+    unsafe {
+        Rsp::new().set_ibist(data);
+    }
 }
 
 #[inline(always)]
 pub unsafe fn modify_ibist<F: FnOnce(u32) -> u32>(func: F) {
-    Rsp::new().modify_ibist(func);
+    unsafe {
+        Rsp::new().modify_ibist(func);
+    }
 }
 
 bitfield! {

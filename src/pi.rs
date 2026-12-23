@@ -44,8 +44,10 @@ impl PeripheralInterface {
     /// a short moment before being overwritten.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4600000 as *mut RegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4600000 as *mut RegisterBlock),
+            }
         }
     }
 }

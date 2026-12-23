@@ -35,8 +35,10 @@ impl MipsInterface {
     /// a short moment before being overwritten.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4300000 as *mut RegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4300000 as *mut RegisterBlock),
+            }
         }
     }
 }

@@ -79,7 +79,6 @@
 
 #![no_std]
 #![feature(asm_experimental_arch)]
-#![feature(asm_const)]
 
 use crate::ai::AudioInterface;
 use crate::cp0::Cp0;
@@ -106,7 +105,9 @@ macro_rules! regfn_wo {
             #[doc = concat!("Creates a temporary pointer to the [`", stringify!($block), "`], and writes data to its ", stringify!($reg_name), " register.")]
             #[inline(always)]
             pub unsafe fn [<set_ $reg>](data: $datatype) {
-                $block::new().$reg.write(data);
+                unsafe {
+                    $block::new().$reg.write(data);
+                }
             }
         }
     }
@@ -120,7 +121,9 @@ macro_rules! regfn_rw {
             #[doc = concat!("Creates a temporary pointer to the [`", stringify!($block), "`], reads data from its ", stringify!($reg_name), " register, modifies the data, then finally writes back into the register.")]
             #[inline(always)]
             pub unsafe fn [<modify_ $reg>]<F: FnOnce($datatype) -> $datatype>(func: F) {
-                $block::new().$reg.modify(func);
+                unsafe {
+                    $block::new().$reg.modify(func);
+                }
             }
         }
     }
@@ -143,7 +146,9 @@ macro_rules! regfn_wo_union {
             #[doc = concat!("Creates a temporary pointer to the [`", stringify!($block), "`], and writes data to its ", stringify!($reg_name), " register.")]
             #[inline(always)]
             pub unsafe fn [<set_ $reg>](data: [<$uniontype Write>]) {
-                $block::new().$reg.write($uniontype { write: data });
+                unsafe {
+                    $block::new().$reg.write($uniontype { write: data });
+                }
             }
         }
     }
@@ -315,19 +320,21 @@ impl Hardware {
     /// outside interrupt handlers, then this method _should_ be safe.
     #[inline]
     pub unsafe fn steal() -> Self {
-        HARDWARE_TAKEN = true;
+        unsafe {
+            HARDWARE_TAKEN = true;
 
-        Self {
-            cp0: Cp0::new(),
-            cp1: Cp1::new(),
-            rsp: Rsp::new(),
-            rdp: DisplayProcessor::new(),
-            mi: MipsInterface::new(),
-            vi: VideoInterface::new(),
-            ai: AudioInterface::new(),
-            pi: PeripheralInterface::new(),
-            //ri: RdramInterface::new(),
-            si: SerialInterface::new(),
+            Self {
+                cp0: Cp0::new(),
+                cp1: Cp1::new(),
+                rsp: Rsp::new(),
+                rdp: DisplayProcessor::new(),
+                mi: MipsInterface::new(),
+                vi: VideoInterface::new(),
+                ai: AudioInterface::new(),
+                pi: PeripheralInterface::new(),
+                //ri: RdramInterface::new(),
+                si: SerialInterface::new(),
+            }
         }
     }
 }

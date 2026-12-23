@@ -35,8 +35,10 @@ impl DisplayProcessor {
     /// occur if the same registers are accessed from regular code and interrupt handlers.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4100000 as *mut RegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4100000 as *mut RegisterBlock),
+            }
         }
     }
 }

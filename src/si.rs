@@ -39,8 +39,10 @@ impl SerialInterface {
     /// a short moment before being overwritten.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4800000 as *mut RegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4800000 as *mut RegisterBlock),
+            }
         }
     }
 }

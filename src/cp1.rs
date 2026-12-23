@@ -24,7 +24,9 @@ macro_rules! cp1fn_wo {
             #[doc = concat!("Writes to CP1 register ", stringify!($index), ".")]
             #[inline(always)]
             pub unsafe fn [<set_ $reg>](data: $datatype) {
-                [<write_ $width>]::<$index>(data.into());
+                unsafe {
+                    [<write_ $width>]::<$index>(data.into());
+                }
             }
         }
     };
@@ -38,7 +40,9 @@ macro_rules! cp1fn_rw {
             #[doc = concat!("Reads from CP1 register ", stringify!($index), ", modifies the data, then writes it back into the register.")]
             #[inline(always)]
             pub unsafe fn [<modify_ $reg>]<F: FnOnce($datatype) -> $datatype>(func: F) {
-                [<set_ $reg>](func($reg()));
+                unsafe {
+                    [<set_ $reg>](func($reg()));
+                }
             }
         }
     }
@@ -210,33 +214,37 @@ pub fn read_fcr<const INDEX: u32>() -> u32 {
 
 #[inline(always)]
 pub unsafe fn write_u32<const INDEX: u32>(value: u32) {
-    asm!("
-        .set noat
-        mtc1 {gpr}, ${cp_reg}
-        nop
-    ",
-    gpr = in(reg) value,
-    cp_reg = const INDEX
-    );
+    unsafe {
+        asm!("
+            .set noat
+            mtc1 {gpr}, ${cp_reg}
+            nop
+        ",
+        gpr = in(reg) value,
+        cp_reg = const INDEX
+        );
+    }
 }
 
 #[inline(always)]
 pub unsafe fn write_u64<const INDEX: u32>(value: u64) {
-    asm!("
-        .set noat
-        dsll32 {tmp}, {hi}, 0
-        dsll32 {tmp2}, {lo}, 0
-        dsrl32 {tmp2}, {tmp2}, 0
-        or {tmp}, {tmp}, {tmp2}
-        dmtc1 {tmp}, ${cp_reg}
-        nop
-    ",
-    tmp = out(reg) _,
-    tmp2 = out(reg) _,
-    lo = in(reg) (value as u32),
-    hi = in(reg) ((value >> 32) as u32),
-    cp_reg = const INDEX
-    );
+    unsafe {
+        asm!("
+            .set noat
+            dsll32 {tmp}, {hi}, 0
+            dsll32 {tmp2}, {lo}, 0
+            dsrl32 {tmp2}, {tmp2}, 0
+            or {tmp}, {tmp}, {tmp2}
+            dmtc1 {tmp}, ${cp_reg}
+            nop
+        ",
+        tmp = out(reg) _,
+        tmp2 = out(reg) _,
+        lo = in(reg) (value as u32),
+        hi = in(reg) ((value >> 32) as u32),
+        cp_reg = const INDEX
+        );
+    }
 }
 
 /// Write CP1 control register
@@ -244,12 +252,14 @@ pub unsafe fn write_u64<const INDEX: u32>(value: u64) {
 /// Only registers 0 (Implementation/Revision) and 31 (Control/Status) are known to exist.
 #[inline(always)]
 pub unsafe fn write_fcr<const INDEX: u32>(value: u32) {
-    asm!("
-        .set noat
-        ctc1 {gpr}, ${cp_reg}
-        nop
-    ",
-    gpr = in(reg) value,
-    cp_reg = const INDEX
-    );
+    unsafe {
+        asm!("
+            .set noat
+            ctc1 {gpr}, ${cp_reg}
+            nop
+        ",
+        gpr = in(reg) value,
+        cp_reg = const INDEX
+        );
+    }
 }

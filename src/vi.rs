@@ -48,8 +48,10 @@ impl VideoInterface {
     /// a short moment before being overwritten.
     #[inline(always)]
     pub unsafe fn new() -> Self {
-        Self {
-            r: &mut *(0xA4400000 as *mut RegisterBlock),
+        unsafe {
+            Self {
+                r: &mut *(0xA4400000 as *mut RegisterBlock),
+            }
         }
     }
 }
